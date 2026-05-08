@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>service 2</title>
+    <style>
+          body {
+            font: 20px Arial, sans-serif;
+            padding: 20px;
+            max-width: 500px;
+            margin: 0 auto;
+          }
+          input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            box-sizing: border-box;
+            border-radius: 12px;
+            border: solid 1px;
+          }
+          button {
+            padding: 10px 20px;
+            background-color: #007BFF;
+            color: white;
+            border-radius: 20px;
+            border: solid 1px;
+            cursor: pointer;
+          }
+          button:hover {
+            background-color: #0056b3;
+          }
+          #status {
+            margin-top: 15px;
+            font-weight: bold;
+            color: green;
+          }
+      </style>
+</head>
+<body>
+<h1>Відправити в RabbitMQ</h1>
+    <form id="msgForm">
+        <input type="text" id="message" name="message" placeholder="Введіть текст..." required autocomplete="off">
+        <button type="submit">Submit</button>
+    </form>
+    <div id="status"></div>
+
+    <script>
+        document.getElementById('msgForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const msgInput = document.getElementById('message');
+            const statusDiv = document.getElementById('status');
+
+            const formData = new FormData();
+            formData.append('message', msgInput.value);
+
+            try {
+                const response = await fetch('/send', { method: 'POST', body: formData });
+                if (response.ok) {
+                    statusDiv.innerText = `Відправлено: ${msgInput.value}`;
+                    msgInput.value = '';
+                    setTimeout(() => statusDiv.innerText = '', 2000);
+                } else {
+                    statusDiv.innerText = "Помилка відправки!";
+                    statusDiv.style.color = "red";
+                }
+            } catch (error) {
+                console.error("Помилка:", error);
+            }
+        });
+    </script>
+</body>
+</html>

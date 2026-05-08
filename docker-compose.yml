@@ -1,0 +1,46 @@
+services:
+  rabbitmq-server:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    env_file:
+      - .env
+    environment:
+      - RABBITMQ_DEFAULT_USER=${RABBITMQ_USER}
+      - RABBITMQ_DEFAULT_PASS=${RABBITMQ_PASS}
+    healthcheck:
+      test: [ "CMD", "rabbitmq-diagnostics", "-q", "ping" ]
+      interval: 5s
+      retries: 5
+      timeout: 5s
+
+  service1:
+    build: ./service1
+    ports:
+      - "8000:8000"
+    depends_on:
+      rabbitmq-server:
+        condition: service_healthy
+    env_file:
+      - .env
+
+  service2_1:
+    build: ./service2
+    ports:
+      - "8001:8000"
+    depends_on:
+      rabbitmq-server:
+        condition: service_healthy
+    env_file:
+      - .env
+
+  service2_2:
+    build: ./service2
+    ports:
+      - "8002:8000"
+    depends_on:
+      rabbitmq-server:
+        condition: service_healthy
+    env_file:
+      - .env
